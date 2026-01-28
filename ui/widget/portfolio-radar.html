@@ -1,0 +1,615 @@
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style>
+      :root {
+        --bg: #0b0f14;
+        --card: #151a21;
+        --muted: #a9b1bd;
+        --text: #e6edf3;
+        --accent: #4cc2ff;
+        --pos: #2bd48f;
+        --neu: #9aa4b2;
+        --neg: #ff6b6b;
+      }
+      html, body {
+        height: 100%;
+        background: var(--bg);
+      }
+      body {
+        margin: 0;
+        font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+        color: var(--text);
+        background: var(--bg);
+      }
+      .wrap {
+        padding: 14px;
+        min-height: 100%;
+        box-sizing: border-box;
+      }
+      .header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 10px;
+      }
+      .title {
+        font-size: 16px;
+        font-weight: 600;
+      }
+      .subtitle {
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .tabs {
+        display: flex;
+        gap: 6px;
+        margin: 10px 0 12px;
+      }
+      .tab {
+        padding: 6px 10px;
+        border-radius: 10px;
+        background: #0f131a;
+        color: var(--muted);
+        font-size: 12px;
+        cursor: pointer;
+        border: 1px solid #1f2630;
+      }
+      .tab.active {
+        color: var(--text);
+        border-color: #2b3340;
+        background: #141a22;
+      }
+      .grid {
+        display: grid;
+        gap: 10px;
+      }
+      .card {
+        background: var(--card);
+        border: 1px solid #1f2630;
+        border-radius: 12px;
+        padding: 12px;
+      }
+      .card.hero {
+        background: radial-gradient(1200px 300px at 10% -10%, rgba(76, 194, 255, 0.18), transparent 60%),
+                    radial-gradient(900px 240px at 110% -20%, rgba(43, 212, 143, 0.18), transparent 55%),
+                    var(--card);
+        border-color: #2a3442;
+        box-shadow: 0 10px 24px rgba(0,0,0,0.35);
+      }
+      .hero-grid {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 12px;
+        align-items: center;
+      }
+      .hero-kpis {
+        display: grid;
+        gap: 8px;
+      }
+      .hero-row {
+        display: flex;
+        gap: 12px;
+        align-items: baseline;
+      }
+      .hero-label { font-size: 12px; color: var(--muted); }
+      .hero-value { font-size: 26px; font-weight: 800; letter-spacing: 0.3px; }
+      .donut {
+        width: 96px;
+        height: 96px;
+        border-radius: 50%;
+        position: relative;
+        background: conic-gradient(var(--pos) 0deg 0deg, var(--neu) 0deg 0deg, var(--neg) 0deg 0deg);
+      }
+      .donut::after {
+        content: "";
+        position: absolute;
+        inset: 12px;
+        border-radius: 50%;
+        background: var(--card);
+        border: 1px solid #1f2630;
+      }
+      .donut-center {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        z-index: 1;
+      }
+      .donut-label { font-weight: 700; font-size: 14px; line-height: 1; margin-top: 2px; }
+      .donut-sub { font-size: 10px; color: var(--muted); line-height: 1; margin-top: 2px; }
+      .sparkline {
+        width: 100%;
+        height: 70px;
+      }
+      .sparkline path {
+        fill: none;
+        stroke: var(--accent);
+        stroke-width: 2;
+      }
+      .sparkline .pos-line { stroke: var(--pos); }
+      .sparkline .neu-line { stroke: var(--neu); }
+      .sparkline .neg-line { stroke: var(--neg); }
+      .sparkline .grid {
+        stroke: #202833;
+        stroke-width: 1;
+      }
+      .sparkline circle { stroke: none; }
+      .axis {
+        display: flex;
+        justify-content: space-between;
+        font-size: 9px;
+        color: #7f8a99;
+        margin-top: 2px;
+      }
+      .legend {
+        display: flex;
+        gap: 10px;
+        margin-top: 6px;
+        font-size: 11px;
+        color: var(--muted);
+      }
+      .legend .dot {
+        display: inline-block;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        margin-right: 6px;
+      }
+      .row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .kpi {
+        font-size: 22px;
+        font-weight: 700;
+      }
+      .pill {
+        font-size: 11px;
+        color: var(--muted);
+        border: 1px solid #253040;
+        padding: 2px 8px;
+        border-radius: 999px;
+      }
+      .bar {
+        height: 8px;
+        border-radius: 999px;
+        background: #11161f;
+        overflow: hidden;
+        display: flex;
+        margin-top: 6px;
+      }
+      .bar > span { height: 100%; }
+      .bar .pos { background: var(--pos); }
+      .bar .neu { background: var(--neu); }
+      .bar .neg { background: var(--neg); }
+      .list {
+        display: grid;
+        gap: 8px;
+      }
+      .item-title { font-weight: 600; font-size: 13px; }
+      .item-meta { font-size: 11px; color: var(--muted); }
+      .tag {
+        display: inline-block;
+        padding: 2px 6px;
+        border-radius: 8px;
+        background: #0f131a;
+        border: 1px solid #1f2630;
+        font-size: 10px;
+        margin-right: 6px;
+      }
+      .btn {
+        background: #152235;
+        color: var(--text);
+        border: 1px solid #243145;
+        border-radius: 8px;
+        padding: 6px 10px;
+        font-size: 12px;
+        cursor: pointer;
+      }
+      .footer {
+        margin-top: 10px;
+        display: flex;
+        gap: 8px;
+      }
+      .muted { color: var(--muted); }
+      #insightText h3, #insightText h4 {
+        margin: 8px 0 6px;
+        font-size: 13px;
+      }
+      #insightText p {
+        margin: 6px 0;
+        font-size: 12px;
+        line-height: 1.4;
+      }
+      #insightText ul {
+        margin: 6px 0 6px 18px;
+        padding: 0;
+        font-size: 12px;
+        line-height: 1.4;
+      }
+      #insightText code {
+        background: #0f131a;
+        border: 1px solid #1f2630;
+        padding: 1px 4px;
+        border-radius: 6px;
+        font-size: 11px;
+      }
+      .sparkline-bars {
+        display: flex;
+        align-items: flex-end;
+        gap: 4px;
+        height: 26px;
+        margin-top: 4px;
+      }
+      .sparkline-bars .bar {
+        width: 6px;
+        background: var(--accent);
+        border-radius: 3px 3px 0 0;
+        opacity: 0.85;
+      }
+      .sparkline-bars .bar.low { background: var(--neu); }
+      .sparkline-bars .bar.high { background: var(--pos); }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <div class="header">
+        <div>
+          <div class="title">Portfolio Sentiment Radar</div>
+          <div class="subtitle">Meetings &middot; Products &middot; Signals</div>
+        </div>
+        <div class="pill" id="meetingsCount">0 meetings</div>
+      </div>
+
+      <div class="tabs">
+        <div class="tab active" data-tab="overall">Overall</div>
+        <div class="tab" data-tab="products">Products</div>
+        <div class="tab" data-tab="insights">Insights</div>
+      </div>
+
+      <div id="overall" class="grid">
+        <div class="card hero">
+          <div class="hero-grid">
+            <div class="hero-kpis">
+              <div class="hero-label">Portfolio Pulse</div>
+              <div class="hero-row">
+                <div class="hero-value" id="pulseScore">&mdash;</div>
+                <div class="pill" id="pulseLabel">Signal</div>
+              </div>
+              <div class="muted" id="pulseSub">&mdash;</div>
+            </div>
+            <div class="donut" id="sentimentDonut">
+              <div class="donut-center">
+                <div class="donut-label" id="donutLabel">&mdash;</div>
+                <div class="donut-sub">Dominant</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="row">
+            <div>
+              <div class="muted">Sentiment Split (avg)</div>
+              <div class="kpi" id="splitKpi">0 / 0 / 0</div>
+            </div>
+          </div>
+          <div class="bar">
+            <span class="pos" id="posBar"></span>
+            <span class="neu" id="neuBar"></span>
+            <span class="neg" id="negBar"></span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="muted">Sentiment Trend</div>
+          <svg id="trendChart" class="sparkline" viewBox="0 0 200 60" preserveAspectRatio="xMidYMid meet"></svg>
+          <div class="axis"><span id="trendStart">&mdash;</span><span id="trendEnd">&mdash;</span></div>
+          <div class="legend">
+            <span><span class="dot" style="background: var(--pos)"></span>Positive</span>
+            <span><span class="dot" style="background: var(--neu)"></span>Neutral</span>
+            <span><span class="dot" style="background: var(--neg)"></span>Negative</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="muted">Asset Class Focus</div>
+          <div id="assetClasses" class="list"></div>
+        </div>
+      </div>
+
+      <div id="products" class="grid" style="display:none;">
+        <div class="card">
+          <div class="muted">Top Products (mentions)</div>
+          <div id="topProducts" class="list"></div>
+        </div>
+      </div>
+
+      <div id="insights" class="grid" style="display:none;">
+        <div class="card">
+          <div class="muted">Insight Brief</div>
+          <div id="insightText" class="list"></div>
+        </div>
+      </div>
+
+      <div class="footer">
+        <button class="btn" id="refreshBtn">Refresh</button>
+        <button class="btn" id="followupBtn">Risks and Opportunities</button>
+      </div>
+    </div>
+
+    <script>
+      const toolInput = window.openai?.toolInput || {};
+      const toolOutput = window.openai?.toolOutput || {};
+      const dashboard = toolOutput.dashboard || {};
+
+      function setText(id, text) {
+        const el = document.getElementById(id);
+        if (el) el.textContent = text;
+      }
+
+      function normalizeInsight(text) {
+        if (!text) return "";
+        let t = String(text);
+        t = t
+          .replace(/\u00e2\u20ac\u00a2/g, "\u2022")
+          .replace(/\u00e2\u20ac\u201c/g, "\u2013")
+          .replace(/\u00e2\u20ac\u201d/g, "\u2014")
+          .replace(/\u00e2\u20ac\u02dc/g, "\u2018")
+          .replace(/\u00e2\u20ac\u2122/g, "\u2019")
+          .replace(/\u00e2\u20ac\u0153/g, "\u201c")
+          .replace(/\u00e2\u20ac\u009d/g, "\u201d")
+          .replace(/\u00e2\u20ac\u201e/g, "\u201d")
+          .replace(/\u00e2\u20ac\u00a6/g, "\u2026")
+          .replace(/Â/g, "");
+        return t;
+      }
+
+      function escapeHtml(text) {
+        return String(text)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/\"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function renderInlineMarkdown(text) {
+        let t = escapeHtml(text);
+        t = t.replace(/`([^`]+)`/g, "<code>$1</code>");
+        t = t.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+        t = t.replace(/\*([^*]+)\*/g, "<em>$1</em>");
+        t = t.replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, "<a href=\"$2\" target=\"_blank\" rel=\"noopener noreferrer\">$1</a>");
+        return t;
+      }
+
+      function renderMarkdown(text) {
+        if (!text) return "";
+        const lines = String(text).split(/\r?\n/);
+        let html = "";
+        let inList = false;
+        const closeList = () => {
+          if (inList) {
+            html += "</ul>";
+            inList = false;
+          }
+        };
+        lines.forEach(raw => {
+          const line = raw.trim();
+          if (!line) {
+            closeList();
+            return;
+          }
+          const headingMatch = line.match(/^(#{1,4})\s+(.*)$/);
+          if (headingMatch) {
+            closeList();
+            const level = headingMatch[1].length;
+            const tag = level <= 3 ? "h3" : "h4";
+            html += `<${tag}>${renderInlineMarkdown(headingMatch[2])}</${tag}>`;
+            return;
+          }
+          const listMatch = line.match(/^[-*\u2022]\s+(.*)$/) || line.match(/^\d+[.)]\s+(.*)$/);
+          if (listMatch) {
+            if (!inList) {
+              html += "<ul>";
+              inList = true;
+            }
+            html += `<li>${renderInlineMarkdown(listMatch[1])}</li>`;
+            return;
+          }
+          closeList();
+          html += `<p>${renderInlineMarkdown(line)}</p>`;
+        });
+        closeList();
+        return html;
+      }
+
+      function renderDonut(split, dominant) {
+        const pos = Math.max(0, Math.min(100, Number(split.positive) || 0));
+        const neu = Math.max(0, Math.min(100, Number(split.neutral) || 0));
+        const neg = Math.max(0, Math.min(100, Number(split.negative) || 0));
+        const total = Math.max(pos + neu + neg, 1);
+        const posDeg = (pos / total) * 360;
+        const neuDeg = (neu / total) * 360;
+        const negDeg = 360 - posDeg - neuDeg;
+        const donut = document.getElementById("sentimentDonut");
+        if (donut) {
+          donut.style.background = `conic-gradient(var(--pos) 0deg ${posDeg}deg, var(--neu) ${posDeg}deg ${posDeg + neuDeg}deg, var(--neg) ${posDeg + neuDeg}deg ${posDeg + neuDeg + negDeg}deg)`;
+        }
+        setText("donutLabel", dominant || "\u2014");
+      }
+
+      function renderTrend(timeline) {
+        const svg = document.getElementById("trendChart");
+        if (!svg) return;
+        const points = (timeline || []).slice(-30);
+        if (!points.length) {
+          svg.innerHTML = `<text x="10" y="35" fill="#a9b1bd" font-size="10">No trend data</text>`;
+          setText("trendStart", "-");
+          setText("trendEnd", "-");
+          return;
+        }
+        const posValues = points.map(p => Number(p.avg_positive) || 0);
+        const neuValues = points.map(p => Number(p.avg_neutral) || 0);
+        const negValues = points.map(p => Number(p.avg_negative) || 0);
+        const norm = v => 55 - (Math.max(0, Math.min(100, v)) / 100) * 50;
+        const width = 200;
+        const pad = 8;
+        const span = width - (pad * 2);
+        const step = span / Math.max(points.length - 1, 1);
+        const xAt = i => (points.length === 1 ? (width / 2).toFixed(1) : (pad + (i * step)).toFixed(1));
+        const dPos = posValues.map((v, i) => `${i === 0 ? "M" : "L"}${xAt(i)},${norm(v).toFixed(1)}`).join(" ");
+        const dNeu = neuValues.map((v, i) => `${i === 0 ? "M" : "L"}${xAt(i)},${norm(v).toFixed(1)}`).join(" ");
+        const dNeg = negValues.map((v, i) => `${i === 0 ? "M" : "L"}${xAt(i)},${norm(v).toFixed(1)}`).join(" ");
+        const firstLabel = points[0]?.bucket || "";
+        const lastLabel = points[points.length - 1]?.bucket || "";
+        const formatLabel = (val) => {
+          if (!val) return "";
+          if (/^\d{4}-\d{2}-\d{2}$/.test(val)) {
+            return val.slice(5).replace("-", "/");
+          }
+          return val;
+        };
+        const dots = (values, cls, color) => values.map((v, i) => {
+          const x = xAt(i);
+          const y = norm(v).toFixed(1);
+          return `<circle class="${cls}" cx="${x}" cy="${y}" r="1.6" fill="${color}"></circle>`;
+        }).join("");
+
+        svg.innerHTML = `
+          <line class="grid" x1="${pad}" y1="55" x2="${width - pad}" y2="55"></line>
+          <line class="grid" x1="${pad}" y1="35" x2="${width - pad}" y2="35"></line>
+          <line class="grid" x1="${pad}" y1="15" x2="${width - pad}" y2="15"></line>
+          <path class="pos-line" d="${dPos}"></path>
+          <path class="neu-line" d="${dNeu}"></path>
+          <path class="neg-line" d="${dNeg}"></path>
+          ${dots(posValues, "pos-dot", "var(--pos)")}
+          ${dots(neuValues, "neu-dot", "var(--neu)")}
+          ${dots(negValues, "neg-dot", "var(--neg)")}
+        `;
+        setText("trendStart", formatLabel(firstLabel));
+        setText("trendEnd", formatLabel(lastLabel));
+      }
+
+      function render() {
+        const totalMeetings = (toolOutput.summary || {}).total_meetings || 0;
+        setText("meetingsCount", `${totalMeetings} meetings`);
+
+        const split = dashboard.avg_sentiment_split || { positive: 0, neutral: 0, negative: 0 };
+        setText("splitKpi", `${split.positive}% / ${split.neutral}% / ${split.negative}%`);
+
+        const counts = dashboard.sentiment_counts || {};
+        const dominant = Object.keys(counts).sort((a,b) => (counts[b]||0)-(counts[a]||0))[0] || "\u2014";
+        setText("dominant", dominant);
+
+        renderDonut(split, dominant);
+        renderTrend(dashboard.timeline || []);
+
+        const balance = (Number(split.positive) || 0) - (Number(split.negative) || 0);
+        const balanceScore = Math.max(0, Math.min(60, Math.round(((balance + 100) / 200) * 60)));
+        const volumeScore = Math.min(40, Math.round(Math.log2(totalMeetings + 1) * 10));
+        const pulse = Math.max(0, Math.min(100, balanceScore + volumeScore));
+        setText("pulseScore", `${pulse}`);
+        setText("pulseLabel", pulse >= 70 ? "Strong" : pulse >= 40 ? "Mixed" : "Weak");
+        setText("pulseSub", `Signal = sentiment balance (0-60) + volume confidence (0-40) across ${totalMeetings} meetings`);
+
+        document.getElementById("posBar").style.width = `${split.positive}%`;
+        document.getElementById("neuBar").style.width = `${split.neutral}%`;
+        document.getElementById("negBar").style.width = `${split.negative}%`;
+
+        const assetDiv = document.getElementById("assetClasses");
+        assetDiv.innerHTML = "";
+        const assetEntries = Object.entries(dashboard.asset_class_counts || {}).sort((a,b)=>b[1]-a[1]).slice(0,6);
+        if (assetEntries.length === 0) {
+          assetDiv.innerHTML = `<div class="muted">No asset class data</div>`;
+        } else {
+          assetEntries.forEach(([name,count]) => {
+            const row = document.createElement("div");
+            row.className = "row";
+            row.innerHTML = `<div class="item-title">${name}</div><div class="item-meta">${count} mentions</div>`;
+            assetDiv.appendChild(row);
+          });
+        }
+
+        const topDiv = document.getElementById("topProducts");
+        topDiv.innerHTML = "";
+        const topProducts = dashboard.top_products || [];
+        if (!topProducts.length) {
+          topDiv.innerHTML = `<div class="muted">No product mentions found</div>`;
+        } else {
+          topProducts.forEach(p => {
+            const split = p.sentiment_split || { positive: 0, neutral: 0, negative: 0 };
+            const dominant = p.dominant_sentiment || "Neutral";
+            const trend = (p.mentions_trend || []).slice(-14);
+            const maxTrend = Math.max(...trend.map(t => Number(t.mentions) || 0), 1);
+            const bars = trend.map(t => {
+              const value = Number(t.mentions) || 0;
+              const height = Math.max(2, Math.round((value / maxTrend) * 24));
+              const cls = value >= maxTrend * 0.75 ? "high" : value <= maxTrend * 0.25 ? "low" : "";
+              return `<div class="bar ${cls}" style="height:${height}px" title="${t.bucket}: ${value}"></div>`;
+            }).join("");
+            const row = document.createElement("div");
+            row.innerHTML = `
+              <div class="item-title">${p.product} <span class="item-meta">(${p.mentions})</span></div>
+              <div class="item-meta">
+                ${p.asset_class ? `<span class="tag">${p.asset_class}</span>` : ""}
+                ${p.level_1 ? `<span class="tag">${p.level_1}</span>` : ""}
+                ${p.level_5 ? `<span class="tag">${p.level_5}</span>` : ""}
+              </div>
+              <div class="item-meta">Sentiment: ${dominant} (${split.positive}% / ${split.neutral}% / ${split.negative}%)</div>
+              <div class="sparkline-bars">${bars || "<span class=\"muted\">No trend data</span>"}</div>
+            `;
+            topDiv.appendChild(row);
+          });
+        }
+
+        const insightDiv = document.getElementById("insightText");
+        insightDiv.innerHTML = "";
+        const insight = normalizeInsight(toolOutput.insight || "");
+        if (!insight) {
+          insightDiv.innerHTML = `<div class="muted">No insight text returned.</div>`;
+        } else {
+          insightDiv.innerHTML = renderMarkdown(insight);
+        }
+      }
+
+      function switchTab(tab) {
+        ["overall", "products", "insights"].forEach(id => {
+          document.getElementById(id).style.display = id === tab ? "grid" : "none";
+        });
+        document.querySelectorAll(".tab").forEach(t => {
+          t.classList.toggle("active", t.dataset.tab === tab);
+        });
+      }
+
+      document.querySelectorAll(".tab").forEach(t => {
+        t.addEventListener("click", () => switchTab(t.dataset.tab));
+      });
+
+      document.getElementById("refreshBtn").addEventListener("click", async () => {
+        if (!window.openai?.callTool) return;
+        const output = await window.openai.callTool("get_insight", toolInput);
+        if (output?.structuredContent) {
+          window.openai.setWidgetState({ refreshedAt: new Date().toISOString() });
+          window.openai.toolOutput = output.structuredContent;
+          render();
+        }
+      });
+
+      document.getElementById("followupBtn").addEventListener("click", async () => {
+        if (!window.openai?.sendFollowUpMessage) return;
+        await window.openai.sendFollowUpMessage({
+          prompt: "Summarize key risks and opportunities from the latest Portfolio Sentiment Radar."
+        });
+      });
+
+      render();
+    </script>
+  </body>
+</html>

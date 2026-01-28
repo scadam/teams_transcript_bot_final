@@ -1,0 +1,105 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Debug in Teams (Edge)",
+      "type": "msedge",
+      "request": "launch",
+      "url": "https://teams.microsoft.com/l/app/${{local:TEAMS_APP_ID}}?installAppPackage=true&webjoin=true&${account-hint}",
+      "cascadeTerminateToConfigurations": [
+        "Attach to Backend"
+      ],
+      "presentation": {
+        "group": "1-Teams",
+        "order": 1
+      },
+      "internalConsoleOptions": "neverOpen"
+    },
+    {
+      "name": "Debug in Teams (Chrome)",
+      "type": "chrome",
+      "request": "launch",
+      "url": "https://teams.microsoft.com/l/app/${{local:TEAMS_APP_ID}}?installAppPackage=true&webjoin=true&${account-hint}",
+      "cascadeTerminateToConfigurations": [
+        "Attach to Backend"
+      ],
+      "presentation": {
+        "group": "1-Teams",
+        "order": 2
+      },
+      "internalConsoleOptions": "neverOpen"
+    },
+    {
+      "name": "Start Backend (F5)",
+      "type": "debugpy",
+      "request": "attach",
+      "connect": {
+        "host": "localhost",
+        "port": 9091
+      },
+      "preLaunchTask": "Start Backend",
+      "presentation": {
+        "group": "2-Backend",
+        "order": 1
+      },
+      "internalConsoleOptions": "neverOpen"
+    },
+    {
+      "name": "Attach to Backend",
+      "type": "debugpy",
+      "request": "attach",
+      "connect": {
+        "host": "localhost",
+        "port": 9091
+      },
+      "presentation": {
+        "group": "2-Backend",
+        "order": 2,
+        "hidden": true
+      },
+      "internalConsoleOptions": "neverOpen"
+    },
+    {
+      "name": "Attach to Python Functions",
+      "type": "debugpy",
+      "request": "attach",
+      "connect": {
+        "host": "localhost",
+        "port": 9091
+      },
+      "preLaunchTask": "func: host start",
+      "presentation": {
+        "group": "3-Tools",
+        "order": 1
+      }
+    }
+  ],
+  "compounds": [
+    {
+      "name": "Debug in Teams (Edge) with Backend",
+      "configurations": [
+        "Debug in Teams (Edge)",
+        "Attach to Backend"
+      ],
+      "preLaunchTask": "Start Teams App Locally",
+      "presentation": {
+        "group": "0-Compound",
+        "order": 1
+      },
+      "stopAll": true
+    },
+    {
+      "name": "Debug in Teams (Chrome) with Backend",
+      "configurations": [
+        "Debug in Teams (Chrome)",
+        "Attach to Backend"
+      ],
+      "preLaunchTask": "Start Teams App Locally",
+      "presentation": {
+        "group": "0-Compound",
+        "order": 2
+      },
+      "stopAll": true
+    }
+  ]
+}

@@ -1,0 +1,196 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "Start Teams App Locally",
+			"dependsOn": [
+				"Validate prerequisites",
+				"Provision",
+				"Deploy",
+				"Start Backend"
+			],
+			"dependsOrder": "sequence"
+		},
+		{
+			"label": "Validate prerequisites",
+			"type": "teamsfx",
+			"command": "debug-check-prerequisites",
+			"presentation": {
+				"reveal": "never"
+			}
+		},
+		{
+			"label": "Provision",
+			"type": "teamsfx",
+			"command": "provision",
+			"args": {
+				"env": "local"
+			}
+		},
+		{
+			"label": "Deploy",
+			"type": "teamsfx",
+			"command": "deploy",
+			"args": {
+				"env": "local"
+			}
+		},
+		{
+			"label": "Start Backend",
+			"type": "shell",
+			"command": ".venv\\Scripts\\Activate.ps1; func start --port 7071 --python-debug-port 9091",
+			"isBackground": true,
+			"options": {
+				"cwd": "${workspaceFolder}"
+			},
+			"problemMatcher": {
+				"pattern": {
+					"regexp": "^.*$"
+				},
+				"background": {
+					"activeOnStart": true,
+					"beginsPattern": "^.*(Azure Functions Core Tools|Job host stopped|signaling restart).*$",
+					"endsPattern": "^.*(Worker process started and initialized|Host lock lease acquired).*$"
+				}
+			},
+			"presentation": {
+				"reveal": "always",
+				"panel": "dedicated"
+			}
+		},
+		{
+			"label": "Start Locally (Manual)",
+			"type": "shell",
+			"command": ".\\start-local-dev.ps1",
+			"isBackground": true,
+			"problemMatcher": [],
+			"presentation": {
+				"reveal": "always",
+				"panel": "dedicated",
+				"focus": true
+			}
+		},
+		{
+			"label": "Start Dev Tunnel",
+			"type": "shell",
+			"command": "devtunnel host --port-numbers 7071 --allow-anonymous",
+			"isBackground": true,
+			"problemMatcher": {
+				"pattern": {
+					"regexp": "^.*$"
+				},
+				"background": {
+					"activeOnStart": true,
+					"beginsPattern": "^.*Hosting port.*$",
+					"endsPattern": "^.*Ready to accept connections.*$"
+				}
+			},
+			"presentation": {
+				"reveal": "always",
+				"panel": "dedicated",
+				"group": "tunnel"
+			}
+		},
+		{
+			"label": "Install Python Dependencies",
+			"type": "shell",
+			"command": ".venv\\Scripts\\Activate.ps1; pip install -r requirements.txt",
+			"options": {
+				"cwd": "${workspaceFolder}"
+			},
+			"presentation": {
+				"reveal": "always",
+				"panel": "shared"
+			}
+		},
+		{
+			"label": "Create Virtual Environment",
+			"type": "shell",
+			"command": "python -m venv .venv",
+			"options": {
+				"cwd": "${workspaceFolder}"
+			},
+			"presentation": {
+				"reveal": "always",
+				"panel": "shared"
+			}
+		},
+		{
+			"label": "Build App Package",
+			"type": "shell",
+			"command": "New-Item -ItemType Directory -Path '.\\appPackage\\build' -Force | Out-Null; Compress-Archive -Path '.\\appPackage\\manifest.json', '.\\appPackage\\sf192.png', '.\\appPackage\\sf32.png' -DestinationPath '.\\appPackage\\build\\TranscriptBot.zip' -Force; Write-Host 'App package created at appPackage\\build\\TranscriptBot.zip'",
+			"presentation": {
+				"reveal": "always",
+				"panel": "shared"
+			}
+		},
+		{
+			"label": "Test Health Endpoint",
+			"type": "shell",
+			"command": "Invoke-RestMethod -Uri 'http://localhost:7071/api/health' -Method Get | ConvertTo-Json",
+			"presentation": {
+				"reveal": "always",
+				"panel": "shared"
+			}
+		},
+		{
+			"label": "Test Tunnel Health",
+			"type": "shell",
+			"command": "$tunnelUrl = (Get-Content env\\.env.local | Select-String 'BOT_ENDPOINT=' | ForEach-Object { $_ -replace 'BOT_ENDPOINT=', '' }); if ($tunnelUrl) { Invoke-RestMethod -Uri \"$tunnelUrl/api/health\" -Method Get | ConvertTo-Json } else { Write-Host 'BOT_ENDPOINT not found in env/.env.local' }",
+			"presentation": {
+				"reveal": "always",
+				"panel": "shared"
+			}
+		},
+		{
+			"label": "Stop All Processes",
+			"type": "shell",
+			"command": "Get-Process -Name func, devtunnel -ErrorAction SilentlyContinue | Stop-Process -Force; Write-Host 'Stopped all func and devtunnel processes'",
+			"presentation": {
+				"reveal": "always",
+				"panel": "shared"
+			}
+		},
+		{
+			"label": "Check Bot Registration",
+			"type": "shell",
+			"command": "az bot show --name TranscriptBot-local --resource-group TranscriptBot-rg --query '{name:name, endpoint:properties.endpoint, appType:properties.msaAppType, channels:properties.enabledChannels}' -o json",
+			"presentation": {
+				"reveal": "always",
+				"panel": "shared"
+			}
+		},
+		{
+			"label": "Update Bot Endpoint",
+			"type": "shell",
+			"command": "$tunnelUrl = Read-Host 'Enter new tunnel URL (e.g., https://abc123-7071.eun1.devtunnels.ms)'; az bot update --name TranscriptBot-local --resource-group TranscriptBot-rg --endpoint \"$tunnelUrl/api/messages\"; Write-Host \"Updated bot endpoint to: $tunnelUrl/api/messages\"",
+			"presentation": {
+				"reveal": "always",
+				"panel": "shared"
+			}
+		},
+		{
+			"label": "Enable Teams Channel",
+			"type": "shell",
+			"command": "az bot msteams create --name TranscriptBot-local --resource-group TranscriptBot-rg",
+			"presentation": {
+				"reveal": "always",
+				"panel": "shared"
+			}
+		},
+		{
+			"type": "func",
+			"label": "func: host start",
+			"command": "host start",
+			"problemMatcher": "$func-python-watch",
+			"isBackground": true,
+			"dependsOn": "pip install (functions)"
+		},
+		{
+			"label": "pip install (functions)",
+			"type": "shell",
+			"command": ".venv\\Scripts\\python -m pip install -r requirements.txt",
+			"problemMatcher": []
+		}
+	]
+}

@@ -1,0 +1,82 @@
+# yaml-language-server: $schema=https://aka.ms/teams-toolkit/v1.8/yaml.schema.json
+# Visit https://aka.ms/teamsfx-v5.0-guide for details on this file
+# Visit https://aka.ms/teamsfx-actions for details on actions
+version: v1.8
+
+environmentFolderPath: ./env
+
+# Provision - runs once to set up cloud resources
+provision:
+  # Creates a Teams app registration
+  - uses: teamsApp/create
+    with:
+      name: Client Meeting Agent
+    writeToEnvironmentFile:
+      teamsAppId: TEAMS_APP_ID
+
+  # Create or reuse an existing Microsoft Entra application for bot
+  # NOTE: Using AzureADMyOrg (SingleTenant) because MultiTenant bot creation is deprecated
+  - uses: aadApp/create
+    with:
+      name: TranscriptBot${{APP_NAME_SUFFIX}}
+      generateClientSecret: true
+      signInAudience: AzureADMyOrg
+    writeToEnvironmentFile:
+      clientId: BOT_ID
+      clientSecret: SECRET_BOT_PASSWORD
+      objectId: BOT_OBJECT_ID
+      tenantId: TEAMS_APP_TENANT_ID
+
+  # Validate manifest schema
+  #- uses: teamsApp/validateManifest
+  #  with:
+  #    manifestPath: ./appPackage/manifest.json
+
+  # Build Teams app package
+  - uses: teamsApp/zipAppPackage
+    with:
+      manifestPath: ./appPackage/manifest.json
+      outputZipPath: ./appPackage/build/appPackage.${{TEAMSFX_ENV}}.zip
+      outputFolder: ./appPackage/build
+
+  # Validate app package
+  - uses: teamsApp/validateAppPackage
+    with:
+      appPackagePath: ./appPackage/build/appPackage.${{TEAMSFX_ENV}}.zip
+
+  # Update Teams app manifest in Developer Portal
+  - uses: teamsApp/update
+    with:
+      appPackagePath: ./appPackage/build/appPackage.${{TEAMSFX_ENV}}.zip
+
+deploy:
+  # Install Python dependencies
+  - uses: script
+    name: Install Python dependencies
+    with:
+      run: |
+        python -m venv .venv
+        .\.venv\Scripts\Activate.ps1
+        pip install -r requirements.txt
+      shell: powershell
+      workingDirectory: ./
+
+  # Create environment file for local development
+  - uses: file/createOrUpdateEnvironmentFile
+    with:
+      target: ./local.settings.json
+      envs:
+        BOT_ID: ${{BOT_ID}}
+        BOT_PASSWORD: ${{SECRET_BOT_PASSWORD}}
+        TENANT_ID: ${{TEAMS_APP_TENANT_ID}}
+        AZURE_OPENAI_API_KEY: ${{SECRET_AZURE_OPENAI_API_KEY}}
+        AZURE_OPENAI_ENDPOINT: ${{AZURE_OPENAI_ENDPOINT}}
+        AZURE_OPENAI_DEPLOYMENT: ${{AZURE_OPENAI_DEPLOYMENT}}
+        SALESFORCE_CLIENT_ID: ${{SALESFORCE_CLIENT_ID}}
+        SALESFORCE_CLIENT_SECRET: ${{SECRET_SALESFORCE_CLIENT_SECRET}}
+        SALESFORCE_USERNAME: ${{SALESFORCE_USERNAME}}
+        SALESFORCE_PASSWORD: ${{SECRET_SALESFORCE_PASSWORD}}
+        SALESFORCE_DOMAIN: ${{SALESFORCE_DOMAIN}}
+        WEBHOOK_URL: ${{BOT_ENDPOINT}}
+        CLIENT_STATE_SECRET: ${{SECRET_CLIENT_STATE_SECRET}}
+projectId: 9c161184-7c40-47a0-8efa-5ecbb1ec11da

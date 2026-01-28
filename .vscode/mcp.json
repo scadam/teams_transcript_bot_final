@@ -1,0 +1,19 @@
+{
+  "servers": {
+    "m365agentstoolkit": {
+      "command": "npx",
+      "args": [
+        "@microsoft/m365agentstoolkit-mcp@latest",
+        "server",
+        "start"
+      ]
+    },
+    "salesforce-mcp": {
+      "command": "C:/Users/scadam/AgentsToolkitProjects/teams_transcript_bot_final/.venv/Scripts/python.exe",
+      "args": [
+        "-m",
+        "mcp_server"
+      ]
+    }
+  }
+}

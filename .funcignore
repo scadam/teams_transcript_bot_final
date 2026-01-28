@@ -1,0 +1,14 @@
+.git*
+.vscode
+__pycache__
+.python_version
+.venv
+venv
+env
+.env
+local.settings.json
+tests
+.funcignore
+*.pyc
+__azurite*
+.DS_Store

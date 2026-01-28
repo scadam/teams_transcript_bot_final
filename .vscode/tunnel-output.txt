@@ -1,0 +1,5 @@
+Hosting port: 7071
+Connect via browser: https://v1tqmngm-7071.uks1.devtunnels.ms
+Inspect network activity: https://v1tqmngm-7071-inspect.uks1.devtunnels.ms
+
+Ready to accept connections for tunnel: neat-mountain-j3kd1gs.uks1
